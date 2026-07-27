@@ -1,0 +1,97 @@
+================================================================================
+          MJ CONSTRUCTION - PRODUCTION DEPLOYMENT COMMANDS & GUIDE
+================================================================================
+
+This guide lists all step-by-step commands and procedures to deploy your 
+Laravel Backend and React Frontend to a live production server (cPanel / VPS / Shared Hosting).
+
+--------------------------------------------------------------------------------
+1. LARAVEL BACKEND DEPLOYMENT COMMANDS (MJ-construction-backend)
+--------------------------------------------------------------------------------
+
+Step 1.1: Open your terminal/SSH on the live server and navigate to backend directory:
+   cd /path/to/MJ-construction-backend
+
+Step 1.2: Install PHP dependencies optimized for production:
+   composer install --no-dev --optimize-autoloader
+
+Step 1.3: Configure your production environment file (.env):
+   - Set APP_ENV=production
+   - Set APP_DEBUG=false
+   - Set APP_URL=https://your-domain.com
+   - Set DB_CONNECTION=mysql
+   - Set DB_HOST=127.0.0.1
+   - Set DB_PORT=3306
+   - Set DB_DATABASE=your_production_db_name
+   - Set DB_USERNAME=your_production_db_user
+   - Set DB_PASSWORD=your_production_db_password
+
+Step 1.4: Generate Application Key:
+   php artisan key:generate
+
+Step 1.5: Create Storage Symlink (Required for uploaded logos & project images):
+   php artisan storage:link
+
+Step 1.6: Run Database Migrations and Initial Seeders:
+   php artisan migrate:fresh --seed --force
+
+Step 1.7: Run Production Performance Caching Commands (Speeds up response time):
+   php artisan config:cache
+   php artisan route:cache
+   php artisan view:cache
+   php artisan event:cache
+
+Step 1.8: Set Directory Permissions (for Linux/Ubuntu servers):
+   chmod -R 775 storage bootstrap/cache public/uploads
+   chown -R www-data:www-data storage bootstrap/cache public/uploads
+
+
+--------------------------------------------------------------------------------
+2. REACT FRONTEND PRODUCTION DEPLOYMENT COMMANDS (MJ-construction-froentend)
+--------------------------------------------------------------------------------
+
+Step 2.1: Open terminal in frontend folder on your local machine:
+   cd MJ-construction-froentend
+
+Step 2.2: Ensure API Base URL points to live backend in src/services/api.js:
+   const API_BASE_URL = 'https://your-domain.com/api/v1';
+
+Step 2.3: Install frontend dependencies (if not already installed):
+   npm install
+
+Step 2.4: Build production optimized static assets:
+   npm run build
+
+Step 2.5: Upload contents of the generated "dist" directory:
+   Upload all files inside "MJ-construction-froentend/dist/" to your web server 
+   public directory (e.g., public_html).
+
+
+--------------------------------------------------------------------------------
+3. ADMIN CRM ACCESS CREDENTIALS
+--------------------------------------------------------------------------------
+
+Live Admin Login URL:
+   https://your-domain.com/admin/login
+
+Default Administrator Account:
+   Email:    admin@mjconstruction.com
+   Password: password
+
+(Note: Change this default password immediately after first login via 
+ "My Profile" -> "Security & Password Change")
+
+
+--------------------------------------------------------------------------------
+4. TROUBLESHOOTING & MAINTENANCE COMMANDS
+--------------------------------------------------------------------------------
+
+If you update database schemas in future:
+   php artisan migrate --force
+
+If you make changes to backend code and routes don't update:
+   php artisan optimize:clear
+   php artisan config:cache
+   php artisan route:cache
+
+================================================================================
